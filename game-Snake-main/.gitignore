@@ -1,0 +1,9 @@
+# Logs & system files
+*.log
+.DS_Store
+Thumbs.db
+
+# Temp scratch scripts
+*.ps1
+generate_icons.py
+make_d_shortcut.py

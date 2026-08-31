@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#00ffaa">
+    <title>Neon Snake - Rắn Săn Mồi Cyberpunk</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="icon.ico">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-grid" id="bg-grid-layer"></div>
+    <div class="container">
+        <!-- Header & Stats -->
+        <header class="game-header">
+            <h1 class="game-title">NEON <span class="highlight">SNAKE</span></h1>
+            <div class="stats-board">
+                <div class="stat-card">
+                    <span class="stat-label">ĐIỂM SỐ</span>
+                    <span class="stat-value" id="current-score">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">ĐIỂM CAO</span>
+                    <span class="stat-value" id="high-score">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">CẤP ĐỘ</span>
+                    <span class="stat-value" id="current-level">1</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">BẢN ĐỒ</span>
+                    <span class="stat-value badge-highlight" id="current-map-badge">Cyber City</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controls Toolbar -->
+        <div class="game-toolbar">
+            <button id="btn-map-modal" class="tool-btn map-btn" title="Chọn bản đồ thế giới">
+                🗺️ MAP: <span id="toolbar-map-name">Cyber City</span>
+            </button>
+            <button id="btn-skin-modal" class="tool-btn skin-btn" title="Chọn mẫu Skin rắn">
+                🎭 SKIN: <span id="toolbar-skin-name">Neon Cyber</span>
+            </button>
+            <button id="btn-size" class="tool-btn" title="Đổi kích thước khung chơi">
+                📐 KHUNG: <span id="size-status">RỘNG (600x600)</span>
+            </button>
+            <button id="btn-mode" class="tool-btn" title="Đổi chế độ xuyên tường">
+                🛡️ TƯỜNG: <span id="mode-status">VA CHẠM</span>
+            </button>
+            <button id="btn-sound" class="tool-btn" title="Bật/Tắt âm thanh">
+                🔊 ÂM: <span id="sound-status">BẬT</span>
+            </button>
+            <button id="btn-install-app" class="tool-btn install-btn" title="Cài đặt game thành ứng dụng máy tính" style="display: none;">
+                📥 CÀI APP
+            </button>
+            <button id="btn-pause" class="tool-btn" title="Tạm dừng">
+                ⏸️ PAUSE
+            </button>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-wrapper" id="canvas-wrapper">
+            <canvas id="game-canvas" width="600" height="600"></canvas>
+
+            <!-- Start Screen Overlay -->
+            <div id="start-overlay" class="overlay active">
+                <div class="overlay-content">
+                    <h2 class="neon-text">SẴN SÀNG?</h2>
+                    
+                    <!-- Quick Map Selector -->
+                    <div class="quick-config-box">
+                        <div class="config-header">
+                            <span class="section-title">🗺️ CHỌN BẢN ĐỒ THẾ GIỚI:</span>
+                            <button id="btn-open-map-full" class="mini-link-btn">Xem tất cả ➔</button>
+                        </div>
+                        <div class="quick-chips-list" id="quick-map-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Skin Selector -->
+                    <div class="quick-config-box">
+                        <div class="config-header">
+                            <span class="section-title">🎭 CHỌN MẪU RẮN (SKIN):</span>
+                            <button id="btn-open-skin-full" class="mini-link-btn">Xem tất cả ➔</button>
+                        </div>
+                        <div class="quick-chips-list" id="quick-skin-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Terrain Obstacle Picker -->
+                    <div class="terrain-picker">
+                        <span class="diff-label">ĐỊA HÌNH:</span>
+                        <div class="segmented-control" id="terrain-buttons">
+                            <button class="seg-btn active" data-layout="open">TRỐNG TRƠN</button>
+                            <button class="seg-btn" data-layout="pillars">TỨ TRỤ</button>
+                            <button class="seg-btn" data-layout="cross">CHỮ THẬP</button>
+                            <button class="seg-btn" data-layout="barriers">MÊ CUNG</button>
+                        </div>
+                    </div>
+
+                    <!-- Speed / Difficulty Option -->
+                    <div class="difficulty-picker">
+                        <span class="diff-label">TỐC ĐỘ:</span>
+                        <div class="diff-buttons">
+                            <button class="diff-btn" data-speed="chill">THƯ GIÃN</button>
+                            <button class="diff-btn active" data-speed="normal">TIÊU CHUẨN</button>
+                            <button class="diff-btn" data-speed="nitro">SIÊU TỐC 🔥</button>
+                        </div>
+                    </div>
+
+                    <p class="guide-text">Dùng phím <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> để điều khiển</p>
+                    <div class="start-actions">
+                        <button id="btn-start" class="glow-btn">BẮT ĐẦU CHƠI</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pause Screen Overlay -->
+            <div id="pause-overlay" class="overlay">
+                <div class="overlay-content">
+                    <h2 class="neon-text yellow">ĐÃ TẠM DỪNG</h2>
+                    <p class="guide-text">Nhấn phím <kbd>Space</kbd> hoặc bấm nút bên dưới để tiếp tục</p>
+                    <div class="pause-actions">
+                        <button id="btn-resume" class="glow-btn">TIẾP TỤC</button>
+                        <div class="action-sub-group">
+                            <button id="btn-pause-map" class="tool-btn action-sub-btn">ĐỔI BẢN ĐỒ 🗺️</button>
+                            <button id="btn-pause-skin" class="tool-btn action-sub-btn">ĐỔI MẪU SKIN 🎭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div id="game-over-overlay" class="overlay">
+                <div class="overlay-content">
+                    <h2 class="neon-text red">GAME OVER</h2>
+                    <div class="final-scores">
+                        <p>Điểm đạt được: <span id="final-score" class="score-highlight">0</span></p>
+                        <p id="new-record-msg" class="record-text hidden">🎉 KỶ LỤC MỚI! 🎉</p>
+                    </div>
+                    <div class="gameover-actions">
+                        <button id="btn-restart" class="glow-btn">CHƠI LẠI</button>
+                        <div class="action-sub-group">
+                            <button id="btn-gameover-map" class="tool-btn action-sub-btn">ĐỔI BẢN ĐỒ 🗺️</button>
+                            <button id="btn-gameover-skin" class="tool-btn action-sub-btn">ĐỔI MẪU SKIN 🎭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food Legend -->
+        <div class="food-legend">
+            <div class="legend-item"><span class="legend-dot red"></span> Táo Đỏ (+10đ)</div>
+            <div class="legend-item"><span class="legend-dot gold"></span> Sao Vàng (+50đ)</div>
+            <div class="legend-item"><span class="legend-dot cyan"></span> Ngọc Băng (+20đ, Chậm lại)</div>
+            <div class="legend-item"><span class="legend-dot wall"></span> Vật Cản (Va chạm nguy hiểm)</div>
+        </div>
+
+        <!-- Mobile / Touch D-Pad -->
+        <div class="dpad-container">
+            <div class="dpad-row">
+                <button class="dpad-btn up" id="dpad-up" aria-label="Lên">▲</button>
+            </div>
+            <div class="dpad-row middle">
+                <button class="dpad-btn left" id="dpad-left" aria-label="Trái">◀</button>
+                <div class="dpad-center"></div>
+                <button class="dpad-btn right" id="dpad-right" aria-label="Phải">▶</button>
+            </div>
+            <div class="dpad-row">
+                <button class="dpad-btn down" id="dpad-down" aria-label="Xuống">▼</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Selection Modal -->
+    <div id="map-modal" class="modal-backdrop">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 class="modal-title">🗺️ KHO BẢN ĐỒ THẾ GIỚI (MAP WORLDS)</h2>
+                <button id="btn-close-map-modal" class="modal-close-btn" aria-label="Đóng">&times;</button>
+            </div>
+            <p class="modal-desc">Khám phá các vùng đất độc đáo với cảnh quan, màu sắc và hiệu ứng môi trường riêng biệt:</p>
+            
+            <div class="cards-grid" id="map-grid-container">
+                <!-- Dynamically generated map cards -->
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-confirm-map" class="glow-btn">XÁC NHẬN CHỌN BẢN ĐỒ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Snake Skin Modal -->
+    <div id="skin-modal" class="modal-backdrop">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 class="modal-title">🎭 KHO MẪU RẮN (SNAKE SKINS)</h2>
+                <button id="btn-close-skin-modal" class="modal-close-btn" aria-label="Đóng">&times;</button>
+            </div>
+            <p class="modal-desc">Chọn phong cách và hiệu ứng hào quang cho chú rắn của bạn:</p>
+            
+            <div class="cards-grid" id="skin-grid-container">
+                <!-- Dynamically generated skin cards -->
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-confirm-skin" class="glow-btn">XÁC NHẬN CHỌN SKIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
